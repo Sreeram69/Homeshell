@@ -1,0 +1,35 @@
+# Dynamic configurations and databases
+**/postgres/
+**/postgres_data/
+**/db_data/
+**/redis_data/
+**/redisdata/
+**/vw-data/
+**/appdata/
+**/library/
+**/media/
+**/cache/
+**/workspace/
+**/consume/
+**/export/
+**/work/
+**/conf/
+**/backups/
+**/data/
+
+# Docker volumes and logs
+*/*.log
+*.db
+*.sqlite
+
+# Ignore sensitive credentials
+**/secrets/
+**/tunnel.json
+**/acme.json
+**/*.env
+**/*.env.*
+!**/.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
