@@ -1,0 +1,53 @@
+services:
+  traefik:
+    image: traefik:latest
+    container_name: traefik
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "80:80"
+      - "443:443"
+    env_file:
+      - .env
+    environment:
+      - CF_API_EMAIL=${CF_API_EMAIL}
+      - CF_DNS_API_TOKEN=${CF_DNS_API_TOKEN}
+      - DOCKER_API_VERSION=1.40
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./config:/etc/traefik/config:ro
+      - ./acme/acme.json:/acme.json
+    networks:
+      - proxy_net
+      - ram_net
+      - immich_net
+      - paperless_net
+    labels:
+      - "traefik.enable=true"
+      # Dashboard Primary Domain (Tunnel)
+      - "traefik.http.routers.traefik-dashboard.entrypoints=web"
+      - "traefik.http.routers.traefik-dashboard.rule=Host(`traefik.homeshell.xyz`)"
+      - "traefik.http.routers.traefik-dashboard.service=api@internal"
+      - "traefik.http.routers.traefik-dashboard.middlewares=secHeaders@file"
+      # Dashboard Backup Domain (DuckDNS)
+      - "traefik.http.routers.traefik-dashboard-backup.entrypoints=websecure"
+      - "traefik.http.routers.traefik-dashboard-backup.rule=Host(`traefik.s69.duckdns.org`)"
+      - "traefik.http.routers.traefik-dashboard-backup.service=api@internal"
+      - "traefik.http.routers.traefik-dashboard-backup.tls=true"
+      - "traefik.http.routers.traefik-dashboard-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.traefik-dashboard-backup.middlewares=secHeaders@file"
+      # Watchtower Auto-Update
+      - "com.centurylinklabs.watchtower.enable=true"
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
+  immich_net:
+    external: true
+  paperless_net:
+    external: true

@@ -1,0 +1,86 @@
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+api:
+  dashboard: true
+  debug: false
+
+log:
+  level: INFO
+  format: common
+
+accessLog:
+  format: common
+  bufferingSize: 100
+  filters:
+    statusCodes:
+      - "200-499"
+      - "500-599"
+
+entryPoints:
+  web:
+    address: ":80"
+    forwardedHeaders:
+      insecure: true
+    # http:
+    #   redirections:
+    #     entryPoint:
+    #       to: websecure
+    #       scheme: https
+    #       permanent: true
+
+  websecure:
+    address: ":443"
+    forwardedHeaders:
+      insecure: true
+    http:
+      tls:
+        certResolver: cloudflare
+        domains:
+          - main: "homeshell.xyz"
+            sans:
+              - "*.homeshell.xyz"
+
+  metrics:
+    address: ":8082"
+
+  ping:
+    address: ":8083"
+
+ping:
+  entryPoint: "ping"
+
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    network: proxy_net
+  file:
+    directory: "/etc/traefik/config"
+    watch: true
+
+certificatesResolvers:
+  cloudflare:
+    acme:
+      email: "admin@homeshell.xyz"
+      storage: "/acme.json"
+      dnsChallenge:
+        provider: cloudflare
+        delayBeforeCheck: 10
+        resolvers:
+          - "1.1.1.1:53"
+          - "8.8.8.8:53"
+  httpResolver:
+    acme:
+      email: "admin@homeshell.xyz"
+      storage: "/acme.json"
+      httpChallenge:
+        entryPoint: web
+
+metrics:
+  prometheus:
+    entryPoint: metrics
+    addRoutersLabels: true
+    addEntryPointsLabels: true
+    addServicesLabels: true
