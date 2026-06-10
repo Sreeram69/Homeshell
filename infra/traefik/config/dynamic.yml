@@ -1,0 +1,31 @@
+# Dynamic Configuration File (File Provider)
+
+http:
+  routers:
+    # Router for routing to an external service (e.g., local Proxmox or NAS)
+    # This is a production example of how to route non-docker resources
+    proxmox-route:
+      entryPoints:
+        - "web"
+      rule: "Host(`proxmox.homeshell.xyz`)"
+      service: "proxmox-service"
+      middlewares:
+        - "secHeaders@file"
+        - "authDashboard@file"
+    proxmox-route-backup:
+      entryPoints:
+        - "websecure"
+      rule: "Host(`proxmox.s69.duckdns.org`)"
+      service: "proxmox-service"
+      tls:
+        certResolver: "httpResolver"
+      middlewares:
+        - "secHeaders@file"
+        - "authDashboard@file"
+
+  services:
+    proxmox-service:
+      loadBalancer:
+        servers:
+          - url: "https://192.168.1.100:8006" # Target local server IP/port
+        passHostHeader: true

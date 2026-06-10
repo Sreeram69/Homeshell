@@ -1,0 +1,46 @@
+# Dynamic Middlewares Configuration (File Provider)
+
+http:
+  middlewares:
+    # Enterprise-grade security headers (HSTS, frame options, referrer policy)
+    secHeaders:
+      headers:
+        frameDeny: true
+        contentTypeNosniff: true
+        browserXssFilter: true
+        sslRedirect: false
+        forceSTSHeader: true
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        referrerPolicy: "strict-origin-when-cross-origin"
+        customFrameOptionsValue: "SAMEORIGIN"
+        customResponseHeaders:
+          X-Robots-Tag: "none,noarchive,nosnippet,notranslate,noimageindex"
+
+    # Rate limiting middleware for preventing brute-force attacks
+    rateLimit:
+      rateLimit:
+        average: 100
+        burst: 50
+
+    # Basic Authentication for sensitive endpoints (Traefik dashboard)
+    # Default: admin/admin1234 (hashed using bcrypt)
+    # Generate your own using: echo $(htpasswd -nB admin)
+    authDashboard:
+      basicAuth:
+        users:
+          - "admin:$2y$05$n.R6mGZ7b.8.rS0P8q/JpOfc3R9pX/eC95U1xK24S8y4.v1p9xJ.O"
+
+    # Gzip response compression
+    compress:
+      compress: {}
+
+    # IP Whitelisting to restrict access only to local/private subnets
+    localOnly:
+      ipAllowList:
+        sourceRange:
+          - "127.0.0.1/32"
+          - "192.168.0.0/16"
+          - "172.16.0.0/12"
+          - "10.0.0.0/8"
