@@ -1,0 +1,37 @@
+services:
+  adguard:
+    image: adguard/adguardhome
+    container_name: adguard
+    restart: unless-stopped
+    volumes:
+      - ./work:/opt/adguardhome/work
+      - ./conf:/opt/adguardhome/conf
+    networks:
+      - proxy_net
+      - ram_net
+    ports:
+      - "55:55/tcp"
+      - "55:55/udp"
+      - "67:67/udp"
+      - "88:88/tcp"
+    labels:
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.adguard.entrypoints=web"
+      - "traefik.http.routers.adguard.rule=Host(`adguard.homeshell.xyz`)"
+      # Secure headers + restrict only to local network IPs
+      - "traefik.http.routers.adguard.middlewares=secHeaders@file,localOnly@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.adguard-backup.entrypoints=websecure"
+      - "traefik.http.routers.adguard-backup.rule=Host(`adguard.s69.duckdns.org`)"
+      - "traefik.http.routers.adguard-backup.tls=true"
+      - "traefik.http.routers.adguard-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.adguard-backup.middlewares=secHeaders@file,localOnly@file"
+      # Internal service port (default web UI port is 80)
+      - "traefik.http.services.adguard.loadbalancer.server.port=80"
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
