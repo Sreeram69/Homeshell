@@ -1,0 +1,12 @@
+services:
+  duckdns:
+    image: lscr.io/linuxserver/duckdns:latest
+    container_name: duckdns
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - SUBDOMAINS=s69 # Replace with your DuckDNS subdomain
+      - TOKEN=YOUR_DUCKDNS_TOKEN_HERE # Replace with your DuckDNS API Token
+      - LOG_FILE=false
