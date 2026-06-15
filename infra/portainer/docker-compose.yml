@@ -1,0 +1,34 @@
+services:
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    volumes:
+      - portainer_data:/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+    networks:
+      - proxy_net
+      - ram_net
+    labels:
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.portainer.entrypoints=web"
+      - "traefik.http.routers.portainer.rule=Host(`portainer.homeshell.xyz`)"
+      - "traefik.http.routers.portainer.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.portainer-backup.entrypoints=websecure"
+      - "traefik.http.routers.portainer-backup.rule=Host(`portainer.s69.duckdns.org`)"
+      - "traefik.http.routers.portainer-backup.tls=true"
+      - "traefik.http.routers.portainer-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.portainer-backup.middlewares=secHeaders@file"
+      # Internal service port mapping
+      - "traefik.http.services.portainer.loadbalancer.server.port=9000"
+
+volumes:
+  portainer_data:
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
