@@ -1,0 +1,32 @@
+services:
+  uptimekuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptimekuma
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - proxy_net
+      - ram_net
+    labels:
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.uptimekuma.entrypoints=web"
+      - "traefik.http.routers.uptimekuma.rule=Host(`uptime.homeshell.xyz`)"
+      - "traefik.http.routers.uptimekuma.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.uptimekuma-backup.entrypoints=websecure"
+      - "traefik.http.routers.uptimekuma-backup.rule=Host(`uptime.s69.duckdns.org`)"
+      - "traefik.http.routers.uptimekuma-backup.tls=true"
+      - "traefik.http.routers.uptimekuma-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.uptimekuma-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.uptimekuma.loadbalancer.server.port=3001"
+      # Watchtower Auto-Update (Safe)
+      - "com.centurylinklabs.watchtower.enable=true"
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
