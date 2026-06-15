@@ -1,0 +1,21 @@
+services:
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - DOCKER_API_VERSION=1.40
+      - WATCHTOWER_CLEANUP=true # Remove old images after updating
+      - WATCHTOWER_REMOVE_VOLUMES=false # Retain data volumes during updates
+      - WATCHTOWER_SCHEDULE=0 0 4 * * * # Run daily at 4:00 AM
+      - WATCHTOWER_TIMEOUT=30s # Container shutdown timeout before forced kill
+      - WATCHTOWER_INCLUDE_STOPPED=false # Do not update stopped containers
+      - WATCHTOWER_LABEL_ENABLE=true # Only update containers with label com.centurylinklabs.watchtower.enable=true
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+      # Enable notifications (optional - uncomment and adjust values for your notification channel)
+      # - WATCHTOWER_NOTIFICATIONS=shoutrrr
+      # - WATCHTOWER_NOTIFICATION_URL=discord://token@webhookid
