@@ -1,0 +1,35 @@
+services:
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: filebrowser
+    volumes:
+      - /home:/srv
+      - ./filebrowser.db:/database/filebrowser.db
+      - ./settings.json:/config/settings.json
+    environment:
+      - PUID=1000
+      - PGID=1000
+    restart: unless-stopped
+    networks:
+      - proxy_net
+      - ram_net
+    labels:
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.filebrowser.entrypoints=web"
+      - "traefik.http.routers.filebrowser.rule=Host(`files.homeshell.xyz`)"
+      - "traefik.http.routers.filebrowser.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.filebrowser-backup.entrypoints=websecure"
+      - "traefik.http.routers.filebrowser-backup.rule=Host(`files.s69.duckdns.org`)"
+      - "traefik.http.routers.filebrowser-backup.tls=true"
+      - "traefik.http.routers.filebrowser-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.filebrowser-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.filebrowser.loadbalancer.server.port=80"
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
