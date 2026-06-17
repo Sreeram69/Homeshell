@@ -1,0 +1,33 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      - DOMAIN=https://vault.homeshell.xyz
+      - ROCKET_PORT=3008
+    volumes:
+      - ./vw-data/:/data/
+    networks:
+      - proxy_net
+      - ram_net
+    labels:
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.vault.entrypoints=web"
+      - "traefik.http.routers.vault.rule=Host(`vault.homeshell.xyz`)"
+      - "traefik.http.routers.vault.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.vault-backup.entrypoints=websecure"
+      - "traefik.http.routers.vault-backup.rule=Host(`vault.s69.duckdns.org`)"
+      - "traefik.http.routers.vault-backup.tls=true"
+      - "traefik.http.routers.vault-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.vault-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.vault.loadbalancer.server.port=3008"
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
