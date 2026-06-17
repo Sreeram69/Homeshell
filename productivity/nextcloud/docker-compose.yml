@@ -1,0 +1,36 @@
+services:
+  nextcloud:
+    image: nextcloud:latest
+    container_name: nextcloud
+    ports:
+      - 8089:80
+    volumes:
+      - ./data:/var/www/html
+    environment:
+      - PUID=1000
+      - PGID=1000
+    restart: unless-stopped
+    networks:
+      - proxy_net
+      - ram_net
+    labels:
+      - "com.homeshell.toggle=true"
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.nextcloud.entrypoints=web"
+      - "traefik.http.routers.nextcloud.rule=Host(`nextcloud.homeshell.xyz`)"
+      - "traefik.http.routers.nextcloud.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.nextcloud-backup.entrypoints=websecure"
+      - "traefik.http.routers.nextcloud-backup.rule=Host(`nextcloud.s69.duckdns.org`)"
+      - "traefik.http.routers.nextcloud-backup.tls=true"
+      - "traefik.http.routers.nextcloud-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.nextcloud-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.nextcloud.loadbalancer.server.port=80"
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
