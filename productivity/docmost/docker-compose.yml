@@ -1,0 +1,63 @@
+services:
+  docmost:
+    image: docmost/docmost:latest
+    container_name: docmost
+    depends_on:
+      - db
+      - redis
+    env_file:
+      - .env
+    restart: unless-stopped
+    volumes:
+      - docmost:/app/data/storage
+    networks:
+      - proxy_net
+      - ram_net
+    labels:
+      - "com.homeshell.toggle=true"
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.docmost.entrypoints=web"
+      - "traefik.http.routers.docmost.rule=Host(`docmost.homeshell.xyz`)"
+      - "traefik.http.routers.docmost.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.docmost-backup.entrypoints=websecure"
+      - "traefik.http.routers.docmost-backup.rule=Host(`docmost.s69.duckdns.org`)"
+      - "traefik.http.routers.docmost-backup.tls=true"
+      - "traefik.http.routers.docmost-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.docmost-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.docmost.loadbalancer.server.port=3000"
+
+  db:
+    image: postgres:16-alpine
+    container_name: docmost_db
+    environment:
+      POSTGRES_DB: docmost
+      POSTGRES_USER: docmost
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    restart: unless-stopped
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - ram_net
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: docmost_redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - ram_net
+
+volumes:
+  docmost:
+  db_data:
+  redis_data:
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
