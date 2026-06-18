@@ -1,0 +1,86 @@
+services:
+  outline:
+    image: outlinewiki/outline:latest
+    container_name: outline
+    environment:
+      - NODE_ENV=production
+      - FORCE_HTTPS=false
+      - PGSSLMODE=disable
+      - SECRET_KEY=7550a1fa8f0df30acbd0af2bebf0e72b06fdcbb21d1982042a80b6935627cd5d
+      - UTILS_SECRET=8205204d03eb9f7437e28e623405983fa51019464d2e6bd3b03403c6d8d071df
+      - DATABASE_URL=postgres://outline-user:outline-password@outline-postgres:5432/outline-db
+      - REDIS_URL=redis://outline-redis:6379
+      - URL=https://note.homeshell.xyz
+      - PORT=3000
+      - AWS_ACCESS_KEY_ID=minio-access-key
+      - AWS_SECRET_ACCESS_KEY=minio-secret-key
+      - AWS_REGION=us-east-1
+      - AWS_S3_UPLOAD_BUCKET_URL=http://outline-minio:9000/outline
+      - AWS_S3_UPLOAD_BUCKET_NAME=outline
+      - AWS_S3_FORCE_PATH_STYLE=true
+      - GITHUB_CLIENT_ID=Ov23liEyaQE9moE2rl5Q
+      - GITHUB_CLIENT_SECRET=9d5c24bb685660853049f20e0f384274f6b75208
+    ports:
+      - 3099:3000
+    depends_on:
+      - outline-postgres
+      - outline-redis
+      - outline-minio
+    restart: unless-stopped
+    networks:
+      - proxy_net
+      - ram_net
+    labels:
+      - "com.homeshell.toggle=true"
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.outline.entrypoints=web"
+      - "traefik.http.routers.outline.rule=Host(`note.homeshell.xyz`)"
+      - "traefik.http.routers.outline.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.outline-backup.entrypoints=websecure"
+      - "traefik.http.routers.outline-backup.rule=Host(`note.s69.duckdns.org`)"
+      - "traefik.http.routers.outline-backup.tls=true"
+      - "traefik.http.routers.outline-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.outline-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.outline.loadbalancer.server.port=3000"
+
+  outline-postgres:
+    image: postgres:16-alpine
+    container_name: outline-postgres
+    environment:
+      - POSTGRES_USER=outline-user
+      - POSTGRES_PASSWORD=outline-password
+      - POSTGRES_DB=outline-db
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - ram_net
+
+  outline-redis:
+    image: redis:7-alpine
+    container_name: outline-redis
+    restart: unless-stopped
+    networks:
+      - ram_net
+
+  outline-minio:
+    image: minio/minio:latest
+    container_name: outline-minio
+    command: server /data
+    environment:
+      - MINIO_ROOT_USER=minio-access-key
+      - MINIO_ROOT_PASSWORD=minio-secret-key
+    volumes:
+      - ./minio_data:/data
+    restart: unless-stopped
+    networks:
+      - ram_net
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
