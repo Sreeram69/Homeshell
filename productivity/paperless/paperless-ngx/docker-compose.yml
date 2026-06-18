@@ -1,0 +1,53 @@
+services:
+  broker:
+    image: docker.io/library/redis:7
+    container_name: paperless_redis
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+    networks:
+      - paperless_net
+
+  webserver:
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    container_name: paperless-web
+    restart: unless-stopped
+    depends_on:
+      - broker
+    volumes:
+      - data:/usr/src/paperless/data
+      - media:/usr/src/paperless/media
+      - ./export:/usr/src/paperless/export
+      - ./consume:/usr/src/paperless/consume
+    env_file: docker-compose.env
+    environment:
+      - PAPERLESS_REDIS=redis://broker:6379
+    networks:
+      - proxy_net
+      - paperless_net
+    labels:
+      - "com.homeshell.toggle=true"
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.paperless.entrypoints=web"
+      - "traefik.http.routers.paperless.rule=Host(`paperless.homeshell.xyz`)"
+      - "traefik.http.routers.paperless.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.paperless-backup.entrypoints=websecure"
+      - "traefik.http.routers.paperless-backup.rule=Host(`paperless.s69.duckdns.org`)"
+      - "traefik.http.routers.paperless-backup.tls=true"
+      - "traefik.http.routers.paperless-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.paperless-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.paperless.loadbalancer.server.port=8000"
+
+volumes:
+  data:
+  media:
+  redisdata:
+
+networks:
+  proxy_net:
+    external: true
+  paperless_net:
+    external: true
