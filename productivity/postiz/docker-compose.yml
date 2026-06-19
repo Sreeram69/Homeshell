@@ -1,0 +1,89 @@
+services:
+  postiz:
+    image: ghcr.io/gitroomhq/postiz-app:latest
+    container_name: postiz
+    command: >
+      sh -c "
+      npx prisma db push --schema ./libraries/nestjs-libraries/src/database/prisma/schema.prisma &&
+      pnpm dlx concurrently \"pm2 delete all || true && pnpm run --parallel pm2 && pm2 logs\" \"pnpm run entryfile\"
+      "
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql://postiz-user:${DB_PASSWORD}@postiz-postgres:5432/postiz-db-local
+      - REDIS_URL=redis://postiz-redis:6379
+      - BACKEND_INTERNAL_URL=http://localhost:3000
+      - IS_GENERAL=true
+      - STORAGE_PROVIDER=local
+      - UPLOAD_DIRECTORY=/uploads
+      - NEXT_PUBLIC_UPLOAD_DIRECTORY=/uploads
+    volumes:
+      - postiz-config:/config/
+      - postiz-uploads:/uploads/
+    networks:
+      - proxy_net
+      - ram_net
+    depends_on:
+      postiz-postgres:
+        condition: service_healthy
+      postiz-redis:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.postiz.entrypoints=web"
+      - "traefik.http.routers.postiz.rule=Host(`postiz.homeshell.xyz`)"
+      - "traefik.http.routers.postiz.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.postiz-backup.entrypoints=websecure"
+      - "traefik.http.routers.postiz-backup.rule=Host(`postiz.s69.duckdns.org`)"
+      - "traefik.http.routers.postiz-backup.tls=true"
+      - "traefik.http.routers.postiz-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.postiz-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.postiz.loadbalancer.server.port=5000"
+
+  postiz-postgres:
+    image: postgres:17-alpine
+    container_name: postiz-postgres
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: postiz-user
+      POSTGRES_DB: postiz-db-local
+    volumes:
+      - postgres-volume:/var/lib/postgresql/data
+    networks:
+      - ram_net
+    healthcheck:
+      test: pg_isready -U postiz-user -d postiz-db-local
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  postiz-redis:
+    image: redis:7.2
+    container_name: postiz-redis
+    restart: always
+    healthcheck:
+      test: redis-cli ping
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    volumes:
+      - postiz-redis-data:/data
+    networks:
+      - ram_net
+
+volumes:
+  postgres-volume:
+  postiz-redis-data:
+  postiz-config:
+  postiz-uploads:
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
