@@ -1,0 +1,32 @@
+services:
+  openvscode:
+    image: gitpod/openvscode-server:latest
+    container_name: openvscode
+    volumes:
+      - ./workspace:/home/workspace:cached
+    restart: unless-stopped
+    networks:
+      - proxy_net
+      - ram_net
+    labels:
+      - "com.homeshell.toggle=true"
+      - "com.homeshell.display_name=VS Code"
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.codeserver.entrypoints=web"
+      - "traefik.http.routers.codeserver.rule=Host(`code.homeshell.xyz`)"
+      - "traefik.http.routers.codeserver.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.codeserver-backup.entrypoints=websecure"
+      - "traefik.http.routers.codeserver-backup.rule=Host(`code.s69.duckdns.org`)"
+      - "traefik.http.routers.codeserver-backup.tls=true"
+      - "traefik.http.routers.codeserver-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.codeserver-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.codeserver.loadbalancer.server.port=3000"
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
