@@ -1,0 +1,37 @@
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    environment:
+      - N8N_HOST=n8n.homeshell.xyz
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - NODE_ENV=production
+      - WEBHOOK_URL=https://n8n.homeshell.xyz/
+    volumes:
+      - ./n8n_data:/home/node/.n8n
+    networks:
+      - proxy_net
+      - ram_net
+    labels:
+      - "com.homeshell.toggle=true"
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.n8n.entrypoints=web"
+      - "traefik.http.routers.n8n.rule=Host(`n8n.homeshell.xyz`)"
+      - "traefik.http.routers.n8n.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.n8n-backup.entrypoints=websecure"
+      - "traefik.http.routers.n8n-backup.rule=Host(`n8n.s69.duckdns.org`)"
+      - "traefik.http.routers.n8n-backup.tls=true"
+      - "traefik.http.routers.n8n-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.n8n-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.n8n.loadbalancer.server.port=5678"
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
