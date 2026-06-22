@@ -1,0 +1,53 @@
+services:
+  gitea:
+    image: gitea/gitea:latest
+    container_name: gitea
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+    volumes:
+      - ./data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "3082:3000"
+      - "2222:22"
+    restart: unless-stopped
+    networks:
+      - proxy_net
+      - ram_net
+    labels:
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.gitea.entrypoints=web"
+      - "traefik.http.routers.gitea.rule=Host(`gitea.homeshell.xyz`)"
+      - "traefik.http.routers.gitea.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.gitea-backup.entrypoints=websecure"
+      - "traefik.http.routers.gitea-backup.rule=Host(`gitea.s69.duckdns.org`)"
+      - "traefik.http.routers.gitea-backup.tls=true"
+      - "traefik.http.routers.gitea-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.gitea-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.gitea.loadbalancer.server.port=3000"
+
+  gitea-runner:
+    image: gitea/act_runner:latest
+    container_name: gitea-runner
+    environment:
+      - GITEA_INSTANCE_URL=http://gitea:3000
+      - GITEA_RUNNER_REGISTRATION_TOKEN=placeholder-token
+    volumes:
+      - ./runner_data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - gitea
+    restart: unless-stopped
+    networks:
+      - ram_net
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
