@@ -1,0 +1,36 @@
+services:
+  dockge:
+    image: louislam/dockge:latest
+    container_name: dockge
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./data:/app/data
+      - ${DOCKER_BASE_DIR:-/home/sreeram/docker}:${DOCKER_BASE_DIR:-/home/sreeram/docker}
+    environment:
+      - DOCKGE_STACKS_DIR=${DOCKER_BASE_DIR:-/home/sreeram/docker}
+    networks:
+      - proxy_net
+      - ram_net
+    labels:
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.dockge.entrypoints=web"
+      - "traefik.http.routers.dockge.rule=Host(`dockge.homeshell.xyz`)"
+      - "traefik.http.routers.dockge.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.dockge-backup.entrypoints=websecure"
+      - "traefik.http.routers.dockge-backup.rule=Host(`dockge.s69.duckdns.org`)"
+      - "traefik.http.routers.dockge-backup.tls=true"
+      - "traefik.http.routers.dockge-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.dockge-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.dockge.loadbalancer.server.port=5001"
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
