@@ -1,0 +1,14 @@
+version: "3.8"
+services:
+  qutebrowser:
+    image: gh0s7/qute-browser:latest
+    container_name: qutebrowser
+    environment:
+      - DISPLAY=${DISPLAY}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ./qutebrowser_data:/home/user/.local/share/qutebrowser
+      - ./config:/home/user/.config/qutebrowser
+    devices:
+      - /dev/snd:/dev/snd
+    command: ["/usr/bin/qutebrowser"]
