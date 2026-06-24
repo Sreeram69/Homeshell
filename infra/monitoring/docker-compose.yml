@@ -1,0 +1,138 @@
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+    networks:
+      - proxy_net
+    labels:
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.prometheus.entrypoints=web"
+      - "traefik.http.routers.prometheus.rule=Host(`prometheus.homeshell.xyz`)"
+      - "traefik.http.routers.prometheus.service=prometheus"
+      - "traefik.http.routers.prometheus.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.prometheus-backup.entrypoints=websecure"
+      - "traefik.http.routers.prometheus-backup.rule=Host(`prometheus.s69.duckdns.org`)"
+      - "traefik.http.routers.prometheus-backup.service=prometheus"
+      - "traefik.http.routers.prometheus-backup.tls=true"
+      - "traefik.http.routers.prometheus-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.prometheus-backup.middlewares=secHeaders@file"
+      - "traefik.http.services.prometheus.loadbalancer.server.port=9090"
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin1234
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_NAME=Main Org.
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_SECURITY_COOKIE_SAMESITE=none
+      - GF_SECURITY_COOKIE_SECURE=true
+      - GF_SERVER_ROOT_URL=https://homeshell.xyz/grafana/
+      - GF_SERVER_SERVE_FROM_SUB_PATH=true
+    networks:
+      - proxy_net
+    labels:
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.grafana.entrypoints=web"
+      - "traefik.http.routers.grafana.rule=Host(`grafana.homeshell.xyz`) || (Host(`homeshell.xyz`) && PathPrefix(`/grafana`))"
+      - "traefik.http.routers.grafana.service=grafana"
+      - "traefik.http.routers.grafana.priority=100"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.grafana-backup.entrypoints=websecure"
+      - "traefik.http.routers.grafana-backup.rule=Host(`grafana.s69.duckdns.org`) || (Host(`s69.duckdns.org`) && PathPrefix(`/grafana`))"
+      - "traefik.http.routers.grafana-backup.service=grafana"
+      - "traefik.http.routers.grafana-backup.tls=true"
+      - "traefik.http.routers.grafana-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.grafana-backup.priority=100"
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    restart: unless-stopped
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.rootfs=/rootfs'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($|/)'
+    networks:
+      - proxy_net
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: cadvisor
+    restart: unless-stopped
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    devices:
+      - /dev/kmsg
+    privileged: true
+    networks:
+      - proxy_net
+
+  loki:
+    image: grafana/loki:latest
+    container_name: loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./loki-config.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    networks:
+      - proxy_net
+    labels:
+      - "traefik.enable=true"
+      # Route Loki endpoints (Optional - gated by Cloudflare Access)
+      - "traefik.http.routers.loki.entrypoints=web"
+      - "traefik.http.routers.loki.rule=Host(`loki.homeshell.xyz`)"
+      - "traefik.http.routers.loki.middlewares=secHeaders@file"
+      - "traefik.http.services.loki.loadbalancer.server.port=3100"
+
+  promtail:
+    image: grafana/promtail:latest
+    container_name: promtail
+    restart: unless-stopped
+    command: -config.file=/etc/promtail/config.yml
+    volumes:
+      - ./promtail-config.yml:/etc/promtail/config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/log:/var/log:ro
+    networks:
+      - proxy_net
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  loki_data:
+
+networks:
+  proxy_net:
+    external: true
