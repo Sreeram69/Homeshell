@@ -1,0 +1,38 @@
+services:
+  jenkins:
+    image: jenkins/jenkins:lts
+    privileged: true
+    user: root
+    restart: unless-stopped
+    container_name: jenkins
+    ports:
+      - "50000:50000"
+    volumes:
+      - ./jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /usr/local/bin/docker:/usr/local/bin/docker
+    networks:
+      - proxy_net
+      - ram_net
+    labels:
+      - "com.homeshell.toggle=true"
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.jenkins.entrypoints=web"
+      - "traefik.http.routers.jenkins.rule=Host(`jenkins.homeshell.xyz`)"
+      # Secure headers
+      - "traefik.http.routers.jenkins.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.jenkins-backup.entrypoints=websecure"
+      - "traefik.http.routers.jenkins-backup.rule=Host(`jenkins.s69.duckdns.org`)"
+      - "traefik.http.routers.jenkins-backup.tls=true"
+      - "traefik.http.routers.jenkins-backup.tls.certresolver=httpResolver"
+      - "traefik.http.routers.jenkins-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.jenkins.loadbalancer.server.port=8080"
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
