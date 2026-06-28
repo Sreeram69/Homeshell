@@ -1,0 +1,270 @@
+server:
+  assets-path: /app/assets
+
+auth:
+  secret-key: 2EuZC2dfiv8QMFxDaXWAeloz3nhFT0JeBEm1geUkxpfv1z1CY+62VRjxkRneOQCn1I3WRpXRxeKB+fVjd/mERQ==
+  users:
+    admin:
+      password: Sreeram@3008
+    sreeram:
+      password: Sreeram@3008
+
+theme:
+  background-color: 240 21 15
+  contrast-multiplier: 1.2
+  primary-color: 217 92 83
+  positive-color: 115 54 76
+  negative-color: 347 70 65
+  custom-css-file: /assets/user.css
+
+  presets:
+    green:
+      background-color: 225 14 15
+      primary-color: 157 47 65
+      contrast-multiplier: 1.1
+pages:
+  - name: Home
+    columns:
+      - size: small
+        widgets:
+          - type: calendar
+          - type: clock
+            hour-format: 12h
+            timezones:
+              - timezone: Asia/Kolkata
+                label: Kakinada
+          - type: iframe
+            title: CPU Load
+            source: https://homeshell.xyz/grafana/d-solo/system-metrics/system-metrics?orgId=1&panelId=1&theme=dark&refresh=5s
+            height: 150
+          - type: iframe
+            title: RAM Usage
+            source: https://homeshell.xyz/grafana/d-solo/system-metrics/system-metrics?orgId=1&panelId=2&theme=dark&refresh=5s
+            height: 150
+          - type: iframe
+            title: Alerts
+            source: https://homeshell.xyz/grafana/d-solo/system-metrics/system-metrics?orgId=1&panelId=4&theme=dark&refresh=5s
+            height: 150
+#          - type: to-do
+
+      - size: full
+        widgets:
+          - type: search
+            search-engine: duckduckgo
+            bangs:
+              - title: YouTube
+                shortcut: "!yt"
+                url: https://www.youtube.com/results?search_query={QUERY}
+              - title: Chatgpt
+                shortcut: "!ai"
+                url: https://chat.openai.com/
+          - type: iframe
+            title: Docker Power Control
+            source: https://toggle.homeshell.xyz/?token=f9a8b13c72e4d0d0c3ab8e67a9b0c2d3
+            height: 260
+          - type: monitor
+            cache: 1m
+            title: Personal & Productivity
+            sites:
+              - title: Jellyfin
+                url: https://jellyfin.homeshell.xyz
+                check-url: http://jellyfin:8096
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/jellyfin.png
+              - title: Immich
+                url: https://immich.homeshell.xyz
+                check-url: http://immich_server:2283
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg
+              - title: Paperless
+                url: https://paperless.homeshell.xyz
+                check-url: http://paperless-web:8000
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ng.svg
+              - title: Nextcloud
+                url: https://nextcloud.homeshell.xyz
+                check-url: http://nextcloud:80
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/nextcloud.png
+              - title: Vaultwarden
+                url: https://vault.homeshell.xyz
+                check-url: http://vaultwarden:3008
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/vaultwarden-light.png
+              - title: Outline
+                url: https://note.homeshell.xyz
+                check-url: http://outline:3000
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/outline.png
+              - title: Docmost
+                url: https://docmost.homeshell.xyz
+                check-url: http://docmost:3000
+                icon: https://cdn.jsdelivr.net/gh/selfhst/icons/png/docmost.png
+              - title: FileBrowser
+                url: https://files.homeshell.xyz
+                check-url: http://filebrowser:80
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/filebrowser.png
+              - title: Postiz
+                url: https://postiz.homeshell.xyz
+                check-url: http://postiz:5000
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/postiz.svg
+          - type: monitor
+            cache: 1m
+            title: Development & Automation
+            sites:
+              - title: OpenVSCode
+                url: https://code.homeshell.xyz
+                check-url: http://openvscode:3000
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/vscode.png
+              - title: Jenkins
+                url: https://jenkins.homeshell.xyz
+                check-url: http://jenkins:8080/login
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/jenkins.png
+              - title: n8n
+                url: https://n8n.homeshell.xyz
+                check-url: http://n8n:5678
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/n8n.png
+              - title: Gitea
+                url: https://gitea.homeshell.xyz
+                check-url: http://gitea:3000
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/gitea.svg
+              - title: Dockge
+                url: https://dockge.homeshell.xyz
+                check-url: http://dockge:5001
+                icon: https://cdn.jsdelivr.net/gh/selfhst/icons/png/dockge.png
+              - title: Pangolin
+                url: https://pangolin.homeshell.xyz
+                check-url: http://pangolin:3002
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/pangolin.svg
+          - type: monitor
+            cache: 1m
+            title: Infrastructure & Monitoring
+            sites:
+              - title: Portainer
+                url: https://portainer.homeshell.xyz
+                check-url: http://portainer:9000
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/portainer.svg
+              - title: Uptime Kuma
+                url: https://uptime.homeshell.xyz
+                check-url: http://uptimekuma:3001
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/uptime-kuma.png
+              - title: AdGuard Home
+                url: https://adguard.homeshell.xyz
+                check-url: http://adguard:80
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/adguard-home.png
+              - title: Beszel Hub
+                url: https://beszel.homeshell.xyz
+                check-url: http://beszel-hub:8090
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/beszel.svg
+              - title: OpenSpeedTest
+                url: https://speed.homeshell.xyz
+                check-url: http://openspeedtest:3000
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/openspeedtest.png
+              - title: Traefik
+                url: https://traefik.homeshell.xyz
+                check-url: http://traefik:8083/ping
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/traefik.svg
+              - title: Grafana
+                url: https://grafana.homeshell.xyz
+                check-url: http://grafana:3000
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/grafana.png
+              - title: Prometheus
+                url: https://prometheus.homeshell.xyz
+                check-url: http://prometheus:9090
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prometheus.svg
+              - title: Loki
+                url: https://loki.homeshell.xyz
+                check-url: http://loki:3100/metrics
+                icon: https://cdn.jsdelivr.net/gh/selfhst/icons/png/loki.png
+              - title: Transmission
+                url: https://transmission.homeshell.xyz
+                check-url: http://transmission:9091
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/transmission.svg
+  - name: Feed
+    columns:
+      - size: small
+        widgets:
+          - type: to-do
+          - type: bookmarks
+            groups:
+              - title: Entertainment
+                color: 10 70 50
+                links:
+                  - title: Netflix
+                    url: https://www.netflix.com/
+                  - title: Disney+
+                    url: https://www.disneyplus.com/
+                  - title: Prime Video
+                    url: https://www.primevideo.com/
+                  - title: Movierlz
+                    url: https://www.5movierulz.srl/category/telugu-featured/
+              - title: Social
+                color: 200 50 50
+                links:
+                  - title: Reddit
+                    url: https://www.reddit.com/
+                  - title: Twitter
+                    url: https://twitter.com/
+                  - title: Instagram
+                    url: https://www.instagram.com/
+          - type: videos
+            title: News Videos
+            limit: 10
+            channels:
+              - UCPXTXMecYqnRKNdqdVOGSFg
+              - UCJi8M0hRKjz8SLPvJKEVTOg
+          - type: videos
+            title: Tech Videos
+            limit: 10
+            channels:
+              - UCOk-gHyjcWZNj3Br4oxwh0A
+              - UCXJ4jKAvMMg56WGhqrZHFgw
+              - UCx0ObGO7YJZpPPf6tbHpqPQ
+              - UC-hHhwIlSK68yyw7ZuH8Q4g
+              - UCR-DXc1IYB6JDyV9DpQQRYA
+              - UCOZ5LKPx5pqJ0fEFhJ6TnhA
+              - UC9x0AN7BpHgTKWNqb9g939A
+              - UCXuqSBlHAE6Xw-yeJA0Tunw
+      - size: full
+        widgets:
+          - type: rss
+            title: News & Tech
+            limit: 10
+            collapse-after: 0
+            cache: 3h
+            feeds:
+              - url: https://www.thehindu.com/news/national/feeder/default.rss
+                title: Hindu News
+              - url: https://news.google.com/rss/search?q=technology%20news&hl=en-IN&gl=IN&ceid=IN:en
+                title: Google News
+              - url: https://news.ycombinator.com/rss
+                title: Hacker News
+              - url: https://techcrunch.com/feed/
+                title: TechCrunch
+              - url: https://feeds.arstechnica.com/arstechnica/index
+                title: Ars Technica
+              - url: https://www.theverge.com/rss/index.xml
+                title: The Verge
+              - url: https://rss.slashdot.org/Slashdot/slashdotMain
+                title: Slashdot
+          - type: iframe
+            title: Server & Container Logs
+            source: https://homeshell.xyz/grafana/d-solo/system-metrics/system-metrics?orgId=1&panelId=3&theme=dark&refresh=5s
+            height: 450
+
+      - size: small
+        widgets:
+          - type: weather
+            location: Kākināda,Andhra Pradesh,India
+            units: metric
+            hour-format: 12h
+          - type: server-stats
+            servers:
+              - type: local
+                name: Services
+          - type: markets
+            markets:
+              - symbol: BTC-USD
+                name: Bitcoin
+              - symbol: NVDA
+                name: NVIDIA
+              - symbol: AAPL
+                name: Apple
+              - symbol: MSFT
+                name: Microsoft
+              - symbol: GOOGL
+                name: Google

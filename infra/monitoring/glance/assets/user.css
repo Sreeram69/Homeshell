@@ -1,0 +1,20 @@
+/* Force monitor site icons to be visible always (not just on hover) */
+.monitor-site-icon,
+.monitor-site-icon-wrapper,
+.monitor-site-logo,
+.monitor-site-logo-wrapper,
+.monitor-site img,
+.monitor-site svg {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.monitor-site:not(:hover) .monitor-site-icon,
+.monitor-site:not(:hover) .monitor-site-icon-wrapper,
+.monitor-site:not(:hover) .monitor-site-logo,
+.monitor-site:not(:hover) .monitor-site-logo-wrapper,
+.monitor-site:not(:hover) img,
+.monitor-site:not(:hover) svg {
+    opacity: 1 !important;
+    visibility: visible !important;
+}

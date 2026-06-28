@@ -1,0 +1,37 @@
+services:
+  glance:
+    image: glanceapp/glance:latest
+    container_name: glance
+    volumes:
+      - ./assets:/app/assets
+      - ./glance.yml:/app/config/glance.yml
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - TZ=Asia/Kolkata
+    restart: unless-stopped
+    networks:
+      - proxy_net
+      - ram_net
+    labels:
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.glance.entrypoints=web"
+      - "traefik.http.routers.glance.rule=Host(`homeshell.xyz`) || Host(`glance.homeshell.xyz`)"
+      - "traefik.http.routers.glance.middlewares=secHeaders@file"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.glance-backup.entrypoints=websecure"
+      - "traefik.http.routers.glance-backup.rule=Host(`s69.duckdns.org`) || Host(`glance.s69.duckdns.org`)"
+      - "traefik.http.routers.glance-backup.tls=true"
+      - "traefik.http.routers.glance-backup.tls.certresolver=cloudflare"
+      - "traefik.http.routers.glance-backup.middlewares=secHeaders@file"
+      # Internal service port
+      - "traefik.http.services.glance.loadbalancer.server.port=8080"
+      # Watchtower Auto-Update (Safe)
+      - "com.centurylinklabs.watchtower.enable=true"
+
+networks:
+  proxy_net:
+    external: true
+  ram_net:
+    external: true
