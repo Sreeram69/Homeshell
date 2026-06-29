@@ -1,0 +1,21 @@
+gerbil:
+  base_endpoint: "tunnel.s69.duckdns.org"
+
+app:
+  dashboard_url: "https://tunnel.s69.duckdns.org"
+  log_level: "info"
+  telemetry:
+    anonymous_usage: true
+
+domains:
+  default:
+    base_domain: "tunnel.s69.duckdns.org"
+
+server:
+  secret: "some-random-secret-key-1234567890-pangolin"
+
+flags:
+  require_email_verification: false
+  disable_signup_without_invite: false
+  disable_user_create_org: false
+  allow_raw_resources: true
