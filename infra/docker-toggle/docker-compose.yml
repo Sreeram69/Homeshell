@@ -1,0 +1,27 @@
+services:
+  docker-toggle:
+    build: .
+    container_name: docker-toggle
+    restart: unless-stopped
+    environment:
+      - TOGGLE_API_TOKEN=f9a8b13c72e4d0d0c3ab8e67a9b0c2d3
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:rw
+    networks:
+      - proxy_net
+    labels:
+      - "traefik.enable=true"
+      # Primary Domain Ingress (Route via Cloudflare Tunnel)
+      - "traefik.http.routers.toggle.entrypoints=web"
+      - "traefik.http.routers.toggle.rule=Host(`toggle.homeshell.xyz`)"
+      # Backup Domain Ingress (Route via DuckDNS)
+      - "traefik.http.routers.toggle-backup.entrypoints=websecure"
+      - "traefik.http.routers.toggle-backup.rule=Host(`toggle.s69.duckdns.org`)"
+      - "traefik.http.routers.toggle-backup.tls=true"
+      - "traefik.http.routers.toggle-backup.tls.certresolver=httpResolver"
+      # Internal service port
+      - "traefik.http.services.toggle.loadbalancer.server.port=8000"
+
+networks:
+  proxy_net:
+    external: true
